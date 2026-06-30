@@ -1,0 +1,11 @@
+filename,vendor_name,date,total_amount,status
+receipt_01.png,Brightleaf Grocer,2023-05-12,19.57,ok
+receipt_02.png,Hollow Pine Diner,2023-01-26,31.86,ok
+receipt_03.png,Vance & Cobb Hardware,,20.96,flagged
+receipt_04.png,Tumblewick Cafe,2023-10-02,38.77,ok
+receipt_05.png,Norfield Pharmacy,2024-07-15,23.70,ok
+receipt_06.png,Aldermoor Stationery,2024-08-21,22.30,ok
+receipt_07.png,Crestbarrow Fuel Stop,2023-08-17,26.86,ok
+receipt_08.png,Quillan Bookshop,2024-09-11,42.99,ok
+receipt_09.png,Marrow Creek Bakery,2025-06-09,45.08,ok
+receipt_10.png,Foxglove General Store,2025-02-27,,flagged

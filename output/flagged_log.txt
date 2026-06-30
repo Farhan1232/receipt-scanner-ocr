@@ -1,0 +1,4 @@
+2 flagged receipt(s) need manual review:
+
+receipt_03.png: could not read date
+receipt_10.png: could not read total_amount
