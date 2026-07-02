@@ -1,3 +1,9 @@
-pytesseract>=0.3.10
-Pillow>=10.0.0
-python-dateutil>=2.8.2
+# Python package dependencies for the Receipt Scanner.
+# Install with:  pip install -r requirements.txt
+#
+# NOTE: These are the Python packages only. The tool also needs the
+# Tesseract OCR *system* program installed separately (see README.md).
+
+pytesseract>=0.3.10      # Python wrapper around the Tesseract OCR engine
+Pillow>=10.0.0           # image loading + preprocessing (grayscale, contrast)
+python-dateutil>=2.8.2   # flexible date parsing / normalization to YYYY-MM-DD

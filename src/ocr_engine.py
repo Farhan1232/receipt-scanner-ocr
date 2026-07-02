@@ -27,6 +27,19 @@ if _TESSERACT_CMD:
     pytesseract.pytesseract.tesseract_cmd = _TESSERACT_CMD
 
 
+def tesseract_version() -> str | None:
+    """Return the installed Tesseract version string, or None if unavailable.
+
+    Used for a friendly preflight check: Tesseract is a system program that
+    must be installed separately, so we detect a missing install up front and
+    print clear instructions instead of failing on every image.
+    """
+    try:
+        return str(pytesseract.get_tesseract_version())
+    except Exception:  # noqa: BLE001 - any failure means "not usable"
+        return None
+
+
 def _preprocess(image: Image.Image) -> Image.Image:
     """Apply light, safe cleanup to improve OCR accuracy.
 

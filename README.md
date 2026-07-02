@@ -7,6 +7,10 @@ extracts three fields from each receipt:
 - **Purchase Date** (normalized to `YYYY-MM-DD`)
 - **Total Amount** (plain number, two decimals, no currency symbol)
 
+By default it reads the sample receipts bundled in **`assets/data/`**, so you
+can run it with no arguments; you can also point it at any other folder of
+receipt images.
+
 It writes one row per receipt to **`receipt_summary.csv`** and records any
 receipt with an unreadable field in **`flagged_log.txt`** for manual review.
 
@@ -37,17 +41,23 @@ folder of images  →  OCR (Tesseract)  →  field extraction  →  receipt_summ
 
 ```
 receipt_scanner_delivery/
+├── assets/
+│   └── data/                 # default input folder (read when no path is given)
+│       ├── receipt_01.png
+│       ├── receipt_02.png
+│       ├── ...
+│       └── receipt_10.png
 ├── src/
 │   ├── main.py          # command-line entry point
-│   ├── config.py        # constants (columns, file types, output names)
+│   ├── config.py        # constants (columns, file types, output names, default folder)
 │   ├── ocr_engine.py    # image → text (Tesseract); swappable
 │   ├── extractor.py     # text → {vendor, date, total}
 │   └── writer.py        # results → CSV + flagged log
 ├── requirements.txt
 ├── README.md
 └── output/
-    ├── receipt_summary.csv   # sample output from the provided test images
-    └── flagged_log.txt       # sample log from the provided test images
+    ├── receipt_summary.csv   # sample output from the bundled test images
+    └── flagged_log.txt       # sample log from the bundled test images
 ```
 
 ---
@@ -82,16 +92,25 @@ pip install -r requirements.txt
 
 ## How to run
 
-Pass the path to the folder of receipt images as the single argument:
+From the project root (`receipt_scanner_delivery/`):
+
+### Default — use the bundled `assets/data` images
+
+Run with **no arguments** and the tool reads every image in `assets/data/`:
+
+```bash
+python src/main.py
+```
+
+### Custom — point it at your own folder
+
+To scan a different folder, pass its path as the single argument. This is
+also where you drop **new** receipt images to extract details from — either
+add them to `assets/data/` (and run with no arguments) or keep them in their
+own folder and pass that path:
 
 ```bash
 python src/main.py /path/to/receipt/images
-```
-
-Example, using a `receipts` folder next to the project:
-
-```bash
-python src/main.py ./receipts
 ```
 
 The tool prints a short progress summary and writes two files into the
@@ -102,8 +121,8 @@ The tool prints a short progress summary and writes two files into the
 
 (If these files already exist, they are overwritten.)
 
-> **Tip:** if you want the output files to land in the `output/` folder, run
-> the command from inside that folder, e.g. `cd output && python ../src/main.py ./receipts`.
+> **Tip:** to make the output files land in the `output/` folder, run from
+> inside it, e.g. `cd output && python ../src/main.py` (reads `../assets/data`).
 
 ---
 

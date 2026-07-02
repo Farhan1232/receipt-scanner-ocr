@@ -7,10 +7,11 @@ Results are written to ``receipt_summary.csv``; any receipt with an
 unreadable field is recorded in ``flagged_log.txt`` for manual review.
 
 Usage:
-    python main.py <path-to-folder-of-receipt-images>
+    python src/main.py [path-to-folder-of-receipt-images]
 
-Both output files are created in the current working directory and overwrite
-any previous versions.
+If no folder is given, the tool reads the bundled sample receipts from
+``assets/data``. Both output files are created in the current working
+directory and overwrite any previous versions.
 """
 
 from __future__ import annotations
@@ -24,10 +25,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config import (  # noqa: E402
     CSV_FILENAME,
+    DEFAULT_DATA_DIR,
     LOG_FILENAME,
     SUPPORTED_EXTENSIONS,
 )
-from ocr_engine import image_to_text  # noqa: E402
+from ocr_engine import image_to_text, tesseract_version  # noqa: E402
 from extractor import extract_fields, ExtractionResult  # noqa: E402
 from writer import result_to_row, write_csv, write_flagged_log  # noqa: E402
 
@@ -69,7 +71,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     )
     parser.add_argument(
         "folder",
-        help="Path to the folder containing PNG/JPG receipt images.",
+        nargs="?",
+        default=DEFAULT_DATA_DIR,
+        help="Path to the folder containing PNG/JPG receipt images. "
+             "Defaults to the bundled assets/data folder.",
     )
     return parser.parse_args(argv)
 
@@ -77,6 +82,23 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     folder = args.folder
+
+    # Preflight: Tesseract is a system program installed separately from the
+    # Python packages. Detect a missing install up front and explain how to fix
+    # it, rather than reporting every receipt as "OCR failed".
+    version = tesseract_version()
+    if version is None:
+        print(
+            "Error: the Tesseract OCR engine was not found.\n"
+            "It is a system program and must be installed separately:\n"
+            "  Ubuntu/Debian: sudo apt-get install tesseract-ocr\n"
+            "  macOS:         brew install tesseract\n"
+            "  Windows:       https://github.com/UB-Mannheim/tesseract/wiki\n"
+            "If it is installed but not on your PATH, set the TESSERACT_CMD "
+            "environment variable to the full path of the tesseract executable.",
+            file=sys.stderr,
+        )
+        return 1
 
     # PRD #14: a missing/invalid folder must produce a clear message, not a crash.
     if not os.path.isdir(folder):
